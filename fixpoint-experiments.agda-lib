@@ -1,0 +1,4 @@
+name: fixpoint-experiments
+depend: standard-library
+include: src/
+flags: --without-K
