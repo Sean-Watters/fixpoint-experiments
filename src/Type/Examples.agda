@@ -24,7 +24,7 @@ open Th.Fin
 -- But here, we can actually use List directly!
 
 `CoRose` : ∀ {n} → Ty n → Ty n
-`CoRose` A = `ν` ("node" ≔ weaken A) `×` ("children" ≔ `List` (`var` Fin.zero))
+`CoRose` A = `ν` ("elem" ≔ weaken A) `×` ("children" ≔ `List` (`var` Fin.zero))
 
 
 -- open import Data.List

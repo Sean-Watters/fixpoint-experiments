@@ -42,6 +42,8 @@ open Container
 -- W-types are trees with node arity given by the set of shapes, and
 data W {J : Set} (C : Container J J) : J → Set where
   sup : ∀ {j} → ⟦ C ⟧ (W C) j → W C j
+  -- that is (with the indices omitted):
+  -- sup : Σ[ s ∈ C.S ] (C.P s → W C) → W C
 
 -------------------
 -- Functoriality --
@@ -80,13 +82,13 @@ private
 
 -- The empty container.
 
-⟨⊥⟩ : Container I J
-⟨⊥⟩ = ⟨const⟩ (const ⊥)
+⟨0⟩ : Container I J
+⟨0⟩ = ⟨const⟩ (const ⊥)
 
 -- The unit container.
 
-⟨⊤⟩ : Container I J
-⟨⊤⟩ = ⟨const⟩ (const ⊤)
+⟨1⟩ : Container I J
+⟨1⟩ = ⟨const⟩ (const ⊤)
 
 -- Binary Sum.
 -- Shapes are either a shape from the left or right.

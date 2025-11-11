@@ -17,40 +17,33 @@ open Th.Fin
 
 open import Type.Base
 
-private variable
-  J : Set
+-- -- (n*J)+J = (n+1)*J
+-- dist-fin : ∀ {n} {J : Set} → (Fin n × J) ⊎ J → Fin (suc n) × J
+-- dist-fin (inj₁ (n , j)) = (fsuc n) , j
+-- dist-fin (inj₂ j) = fzero {zeros} , j
 
--- (n*J)+J = (n+1)*J
-dist-fin : ∀ {n} → (Fin n × J) ⊎ J → Fin (suc n) × J
-dist-fin (inj₁ (n , j)) = (fsuc n) , j
-dist-fin (inj₂ j) = fzero {zeros} , j
-
-AsCont : ∀ {n} → Ty n → Container (Fin n × J) J
-AsCont `0` = ⟨⊥⟩
-AsCont `1` = ⟨⊤⟩
+AsCont : ∀ {n} → Ty n → Container (Fin n) ⊤
+AsCont `0` = ⟨0⟩
+AsCont `1` = ⟨1⟩
 -- This is the thing we want, but the termination checker doesn't know about functoriality.
 -- AsCont (`⨄` tys) = ⟨Σₙ⟩ (Vec.map (AsCont ∘ val) tys)
-AsCont (`⨄` []) = ⟨⊥⟩
+AsCont (`⨄` []) = ⟨0⟩
 AsCont (`⨄` (tys -, (n ≔ ty))) = (AsCont ty) ⟨+⟩ AsCont (`⨄` tys)
 -- Likewise:
 -- AsCont (``×`` tys) = ⟨Πₙ⟩ (Vec.map (AsCont ∘ val) tys)
-AsCont (``×`` []) = ⟨⊤⟩
+AsCont (``×`` []) = ⟨0⟩
 AsCont (``×`` (tys -, (n ≔ ty))) = (AsCont ty) ⟨×⟩ AsCont (``×`` tys)
-AsCont (`μ` ty) = ⟨μ⟩ (⟨mapI⟩ dist-fin (AsCont ty))
-AsCont (`ν` ty) = ⟨ν⟩ (⟨mapI⟩ dist-fin (AsCont ty))
-AsCont (`var` x) = (const ⊤) ◃ λ { {j'} _ (y , j) → x ≡ y × j ≡ j'}
+AsCont (`μ` ty) = ⟨μ⟩ (⟨mapI⟩ Sum.[ fsuc , const Fin.zero ] (AsCont ty))
+AsCont (`ν` ty) = ⟨ν⟩ (⟨mapI⟩ Sum.[ fsuc , const Fin.zero ] (AsCont ty))
+AsCont (`var` x) = {!!} -- (const ⊤) ◃ λ { _ y → x ≡ y}
 
 
-⟦_⟧'' : ∀ {n} → Ty n → Vec (J → Set) n → (J → Set)
-⟦ ty ⟧'' Γ = ⟨⟦ AsCont ty ⟧⟩ (uncurry $ Vec.lookup Γ ∘ finIsoTo)
+-- ⟦_⟧'' : ∀ {n} → Ty n → Vec (J → Set) n → (J → Set)
+-- ⟦ ty ⟧'' Γ = ⟨⟦ AsCont ty ⟧⟩ (uncurry $ Vec.lookup Γ ∘ finIsoTo)
 
--- J is the unit type since we dont have any dependent types.
--- Should have had that in the first place probably, but it's nice to remember how
--- general we're allowed to be.
 ⟦_⟧' : ∀ {n} → Ty n → Vec Set n → Set
-⟦ ty ⟧' Γ = ⟦_⟧'' {J = ⊤} ty (Vec.map (λ x _ → x) Γ) _
+⟦ ty ⟧' Γ = ⟨⟦ AsCont ty ⟧⟩ (Vec.lookup Γ ∘ finIsoTo) _
 
--- We can interpret contexts that way:
 interpret-context : ∀ {n} → Context n → Vec Set n
 interpret-context [] = []
 interpret-context (Γ -, (name ≔ ty))
@@ -70,8 +63,20 @@ open import Type.Examples
 open import Relation.Binary.Isomorphism
 
 module _ where
-  List𝟙 : Set
-  List𝟙 = ⟦ `List` `1` ⟧ []
+  `ℕ` : Ty 0
+  `ℕ` = `μ` ("ze" ≔ `1`) `+` ("const" ≔ `var` Fin.zero)
 
-  tonat : List𝟙 → ℕ
-  tonat (fst , snd) = {!!} -- todo: make all of the above more concrete for readability. Make list monomorphic
+  ℕ' : Container ⊤ ⊤
+  ℕ' = ⟨μ⟩ (⟨1⟩ ⟨+⟩ {!!})
+
+  ℕ'-unfold : Container ⊤ ⊤
+  ℕ'-unfold = ⟨1⟩ ⟨+⟩ (⟨μ⟩ (⟨1⟩ ⟨+⟩ {!!}))
+
+  ⟦_⟧₀ : Container ⊤ ⊤ → Set
+  ⟦ C ⟧₀ = ⟨⟦ C ⟧⟩ (const ⊤) tt
+
+  to-unfold : ⟦ ℕ' ⟧₀ → ⟦ ℕ'-unfold ⟧₀
+  to-unfold (S , P) = {!!} , {!!}
+
+  tonat : ⟨⟦ ℕ' ⟧⟩ (const ⊤) tt → ℕ
+  tonat (S , P) = {!!}
